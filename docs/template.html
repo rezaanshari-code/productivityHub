@@ -834,6 +834,17 @@ function switchTab(btn,pid,tab){
 
 // ── Map ───────────────────────────────────────────────────────────────────────
 let mapInst=null;
+// Rapihin label peta: hub dgn trip terbanyak diprioritaskan, label yg bertabrakan disembunyikan
+// (muncul lagi saat zoom in / hover di titiknya)
+function pickVisibleLabels(items){
+  const placed=[];
+  items.slice().sort((a,b)=>b.trips-a.trips).forEach(it=>{
+    const hit=placed.some(q=>it.x<q.x+q.w+3&&it.x+it.w+3>q.x&&it.y<q.y+q.h+3&&it.y+it.h+3>q.y);
+    it.visible=!hit;
+    if(!hit)placed.push(it);
+  });
+  return items;
+}
 function renderMap(fRows, hubFilter){
   if(!document.getElementById('hubMap'))return;
   if(mapInst){mapInst.remove();mapInst=null;}
@@ -841,6 +852,8 @@ function renderMap(fRows, hubFilter){
   const zoomLevel = hubFilter&&hubFilter.length<5?6:5;
   mapInst=L.map('hubMap',{zoomControl:true,scrollWheelZoom:false}).setView(centerCoord,zoomLevel);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(mapInst);
+  const map=mapInst;
+  const lbls=[];
   const displayHubs = hubFilter || HUBS;
   displayHubs.forEach(hub=>{
     const coords=HUB_COORDS[hub];if(!coords)return;
@@ -862,7 +875,26 @@ function renderMap(fRows, hubFilter){
         className: 'hub-map-label'
       })
       .addTo(mapInst);
+    lbls.push({marker,r,trips:m.trips});
   });
+  const updateLabels=()=>{
+    try{
+      const items=[];
+      lbls.forEach(l=>{
+        const tt=l.marker.getTooltip(),el=tt&&tt.getElement();if(!el)return;
+        const pt=map.latLngToContainerPoint(l.marker.getLatLng());
+        const w=el.offsetWidth||60,h=el.offsetHeight||20;
+        items.push({el,trips:l.trips,x:pt.x-w/2,y:pt.y-l.r-h-6,w,h});
+      });
+      pickVisibleLabels(items).forEach(it=>{it.el.style.visibility=it.visible?'visible':'hidden';});
+    }catch(e){}
+  };
+  lbls.forEach(l=>{
+    l.marker.on('mouseover',()=>{const el=l.marker.getTooltip().getElement();if(el){el.style.visibility='visible';el.style.zIndex=1000;}});
+    l.marker.on('mouseout',()=>{const el=l.marker.getTooltip().getElement();if(el)el.style.zIndex='';updateLabels();});
+  });
+  map.on('zoomend moveend',updateLabels);
+  setTimeout(updateLabels,100);
 }
 
 // ── Data helpers ──────────────────────────────────────────────────────────────
@@ -1499,14 +1531,7 @@ function showPage(pid){
             <td class="num" style="font-weight:700;color:#fff">${fmtM(allF.total_ujp)}</td>${rTds2(allF)}</tr>
         </tbody></table></div>
 
-        <div id="ovg-placeholder"></div>
-        <div class="tbl-wrap" style="margin-bottom:16px">
-          <div class="tbl-head"><div class="tbl-title">🔍 Insight: Hub dengan Penurunan Growth</div></div>
-          <div id="ins-declining-wrap" style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
-            <div style="grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px"><div class="spin"></div> Menganalisis hub...</div>
-
-          </div>
-        </div>`;
+        <div id="ovg-placeholder"></div>`;
     } else if(pid==='ahi'||pid==='hci'){
       extra=hubTblHTML(fRows,pRows,hList)+hubGrowthTableHTML(fRows,pRows,hList);
     }
@@ -1529,57 +1554,6 @@ function showPage(pid){
     setTimeout(()=>renderMap(fRows, hList),600);
     // Only pre-render BBM (lightest tab) - others render on click
     setTimeout(()=>renderBBM(pid,fRows,pRows,hList),300);
-    // Populate declining hub insight section (ALL HUB overview tab)
-    if(pid==='all'){
-      setTimeout(()=>{
-        const wrap=document.getElementById('ins-declining-wrap');
-        if(!wrap) return;
-        function buildCol(hubs, label, accentColor){
-          const declines=hubs.map(hub=>{
-            const {fRows:fr,pRows:pr}=getCachedRows(pid);
-            const cf=metrics(fr.filter(r=>r.hub===hub));
-            const cp=metrics(pr.filter(r=>r.hub===hub));
-            if(!cp.trips) return null;
-            const rows_=[];
-            if(cf.trips<cp.trips) rows_.push({k:'Trip',cur:cf.trips,prev:cp.trips,fmt_:fmt});
-            if(cf.total_do<cp.total_do) rows_.push({k:'DO',cur:cf.total_do,prev:cp.total_do,fmt_:fmt});
-            if(cf.do_per_trip<cp.do_per_trip) rows_.push({k:'DO/Trip',cur:cf.do_per_trip,prev:cp.do_per_trip,fmt_:fmtD});
-            if(cf.dp_per_trip<cp.dp_per_trip) rows_.push({k:'DP/Trip',cur:cf.dp_per_trip,prev:cp.dp_per_trip,fmt_:fmtD});
-            if(cf.ujp_per_trip>cp.ujp_per_trip*1.05) rows_.push({k:'UJP/Trip\u2191',cur:cf.ujp_per_trip,prev:cp.ujp_per_trip,fmt_:fmtM,up:true});
-            return rows_.length?{hub,rows:rows_}:null;
-          }).filter(Boolean);
-          const ap=[];
-          const tD=declines.filter(d=>d.rows.find(r=>r.k==='Trip'));
-          const dD=declines.filter(d=>d.rows.find(r=>r.k==='DO/Trip'));
-          const uU=declines.filter(d=>d.rows.find(r=>r.k.includes('UJP')));
-          if(tD.length) ap.push('📌 '+tD.length+' hub trip menurun — evaluasi ketersediaan armada & jadwal');
-          if(dD.length) ap.push('📌 '+dD.length+' hub DO/Trip turun — optimalkan konsolidasi muatan');
-          if(uU.length) ap.push('📌 '+uU.length+' hub UJP/Trip naik — review komponen biaya operasional');
-          if(!ap.length) ap.push('✅ Tidak ada anomali signifikan');
-          let h='<div><div style="font-size:11px;font-weight:700;color:'+accentColor+';text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid '+accentColor+'">'+label+'</div>';
-          if(!declines.length){h+='<div style="color:#4ade80;font-size:13px;font-weight:600;padding:10px 0">✅ Semua hub growth positif</div>';}
-          else{declines.forEach(d=>{
-            h+='<div style="margin-bottom:10px;padding:10px 12px;background:rgba(0,0,0,.3);border-radius:8px;border-left:4px solid '+accentColor+'">';
-            h+='<div style="font-weight:700;font-size:13px;color:#e2e8f0;margin-bottom:5px">🏢 '+d.hub+'</div>';
-            d.rows.forEach(row=>{
-              const pct=((row.cur-row.prev)/row.prev*100);
-              const arrow=row.up?'▲':'▼';
-              h+='<div style="font-size:11px;display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.07)">';
-              h+='<span style="color:#1e3a8a;font-weight:700">'+row.k+'</span>';
-              h+='<span><b style="color:#f1f5f9;font-size:12px">'+row.fmt_(row.cur)+'</b> <span style="color:#1e3a8a;font-size:11px">← Before <b style="color:#1e3a8a">'+row.fmt_(row.prev)+'</b></span> <span style="color:#f87171;font-weight:700;font-size:12px"> '+arrow+Math.abs(pct).toFixed(1)+'%</span></span>';
-              h+='</div>';
-            });
-            h+='</div>';
-          });}
-          h+='<div style="margin-top:14px;padding:12px;background:rgba(0,0,0,.35);border-radius:8px;border:1px solid rgba(255,255,255,.08)">';
-          h+='<div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:8px">🎯 Action Plan</div>';
-          ap.forEach(a=>{h+='<div style="font-size:12px;color:#e2e8f0;margin-bottom:5px;line-height:1.5">'+a+'</div>';});
-          h+='</div></div>';
-          return h;
-        }
-        wrap.innerHTML=buildCol(HCI_HUBS,'🔵 HUB HCI','#3b82f6')+buildCol(AHI_HUBS,'🔴 HUB AHI','#ef4444');
-      },800);
-    }
   });
 }
 
