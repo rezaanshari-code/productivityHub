@@ -97,12 +97,6 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;fo
 .content.bg-all .page-tab{color:#475569}
 .content.bg-all .page-tab.active{color:#0284c7;border-bottom-color:#0284c7}
 .content.bg-all .sec-title{color:#0f172a!important}
-.content.bg-all .ins-card{background:#fff;border:1px solid rgba(0,0,0,.08)}
-.content.bg-all .ins-card-header{background:#f1f5f9;color:#0284c7}
-.content.bg-all .ins-tbl th{background:#f1f5f9;color:#334155!important}
-.content.bg-all .ins-tbl td{color:#0f172a!important;border-bottom:1px solid #e2e8f0}
-.content.bg-all .ins-cur{color:#0f172a!important}
-.content.bg-all .ins-prev{color:#64748b!important}
 .content.bg-all .badge-all{background:#0284c7;color:#fff}
 .content.bg-all .map-card{background:#fff;border:1px solid rgba(0,0,0,.08)}
 .content.bg-all .sub-nav{background:#f1f5f9;border-bottom:1px solid #e2e8f0}
@@ -307,110 +301,12 @@ tr:hover td{background:var(--surface2)}
 .footer{text-align:center;padding:7px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)}
 .spin-wrap{display:flex;align-items:center;justify-content:center;padding:50px;color:var(--muted);font-size:13px;gap:10px}
 :root{--ins-border:#2a3347}
-.ins-wrap{display:flex;flex-direction:column;gap:16px}
-.ins-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.ins-card-header{padding:11px 16px;background:linear-gradient(135deg,#0f1a2e,var(--surface2));font-weight:700;font-size:13px;color:var(--sky);border-bottom:1px solid var(--border)}
-.ins-loading{display:flex;align-items:center;gap:10px;padding:30px;color:var(--muted);font-size:13px}
-.ins-tbl{width:100%;border-collapse:collapse;font-size:11px}
-.ins-tbl th{padding:7px 10px;background:#0d1f38;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #2a3347;white-space:nowrap}
-.ins-tbl td{padding:7px 10px;border-bottom:1px solid #1e2535;white-space:nowrap;color:#f1f5f9}
-.ins-tbl thead tr:first-child th{background:#071324;font-size:11px}
-.ins-tbl tr:hover td{background:var(--surface2)}
-.ins-hdr-p{color:#f1f5f9!important;font-weight:700!important}
-.ins-hdr-v{color:#64748b!important;font-style:italic}
-.ins-hdr-g{color:#38bdf8!important;font-weight:700!important}
-.ins-cur{color:#f1f5f9!important;font-weight:700!important}
-.ins-prev{color:#64748b!important;font-style:italic!important}
-.ins-up{color:#16a34a!important;font-weight:700!important}
-.ins-dn{color:#f87171!important;font-weight:700!important}
-.ins-flat{color:#64748b!important}
-.ins-tbl tbody tr:hover td{background:rgba(255,255,255,.05)!important}
-.ins-total{background:#1e3a8a!important}
-.ins-total td{background:#1e3a8a!important;color:#ffffff!important;font-weight:700!important;border-top:2px solid #38bdf8!important}
-.ins-prev-t{color:#93c5fd!important;font-style:italic}
-.ins-ai-content{padding:16px;font-size:13px;line-height:1.7;color:var(--text)}
-.ins-ai-content h4{color:var(--sky);margin:12px 0 6px;font-size:13px}
-.ins-ai-content ul{padding-left:20px;margin:4px 0}
-.ins-ai-content li{margin:4px 0}
-.ins-ai-content strong,.ins-ai-content b{color:var(--amber)}
 /* Insight on HCI (SteelBlue) background */
-.content.bg-hci .ins-card{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
-.content.bg-hci .ins-card-header{background:rgba(5,30,60,.5);color:#fff;border-color:rgba(255,255,255,.2)}
-.content.bg-hci .ins-tbl th{background:rgba(5,25,55,.6);color:#e0f2fe}
-.content.bg-hci .ins-tbl thead tr:first-child th{background:rgba(2,15,40,.7)}
-.content.bg-hci .ins-tbl td{color:#0a1628!important;border-color:#e2e8f0}
-.content.bg-hci .ins-tbl tr:hover td{background:rgba(255,255,255,.1)!important}
-.content.bg-hci .ins-cur{color:#0a1628!important;font-weight:700!important}
-.content.bg-hci .ins-prev{color:#bfdbfe!important}
-.content.bg-hci .ins-hdr-p{color:#0a1628!important}
-.content.bg-hci .ins-hdr-v{color:#bfdbfe!important}
-.content.bg-hci .ins-hdr-g{color:#7dd3fc!important}
-.content.bg-hci .ins-tbl td.ins-up{color:#15803d!important;font-weight:700!important}
-.content.bg-hci .ins-tbl td.ins-dn{color:#b91c1c!important;font-weight:700!important}
-.content.bg-hci .ins-tbl td.ins-flat{color:#bfdbfe!important}
-.content.bg-hci .ins-up{color:#15803d!important;font-weight:700!important}
-.content.bg-hci .ins-dn{color:#b91c1c!important;font-weight:700!important}
-.content.bg-hci .ins-flat{color:#bfdbfe!important}
-.content.bg-hci .ins-total td{background:rgba(10,30,80,.8)!important;color:#fff!important}
-.content.bg-hci .ins-prev-t{color:#93c5fd!important}
-.content.bg-hci .ins-ai-content{color:#0a1628}
-.content.bg-hci .ins-ai-content h4{color:#0a2550}
-.content.bg-hci .ins-ai-content li{color:#0a1628}
-.content.bg-hci .ins-ai-content strong,.content.bg-hci .ins-ai-content b{color:#92400e}
-.content.bg-hci .ins-loading{color:#0a1628}
 .content.bg-hci .hub-link-hci{color:#0a1628!important}
 /* Insight on AHI (LightCoral) background */
-.content.bg-ahi .ins-card{background:rgba(255,255,255,.3);border-color:rgba(180,60,60,.3)}
-.content.bg-ahi .ins-card-header{background:rgba(180,50,50,.2);color:#3d0a0a;border-color:rgba(180,60,60,.2)}
-.content.bg-ahi .ins-tbl th{background:rgba(200,80,80,.25);color:#3d0a0a}
-.content.bg-ahi .ins-tbl thead tr:first-child th{background:rgba(200,80,80,.35)}
-.content.bg-ahi .ins-tbl td{color:#3d0a0a!important;border-color:rgba(180,60,60,.2)}
-.content.bg-ahi .ins-tbl tr:hover td{background:rgba(255,255,255,.2)!important}
-.content.bg-ahi .ins-cur{color:#1a0505!important;font-weight:700!important}
-.content.bg-ahi .ins-prev{color:#7f3030!important;font-style:italic!important}
-.content.bg-ahi .ins-hdr-p{color:#1a0505!important;font-weight:700!important}
-.content.bg-ahi .ins-hdr-v{color:#7f3030!important}
-.content.bg-ahi .ins-hdr-g{color:#1d4ed8!important}
-.content.bg-ahi .ins-tbl td.ins-up{color:#15803d!important;font-weight:700!important}
-.content.bg-ahi .ins-tbl td.ins-dn{color:#b91c1c!important;font-weight:700!important}
-.content.bg-ahi .ins-tbl td.ins-flat{color:#7f3030!important}
-.content.bg-ahi .ins-up{color:#15803d!important;font-weight:700!important}
-.content.bg-ahi .ins-dn{color:#b91c1c!important;font-weight:700!important}
-.content.bg-ahi .ins-flat{color:#7f3030!important}
-.content.bg-ahi .ins-total td{background:rgba(139,0,0,.5)!important;color:#fff!important;font-weight:700!important;border-top:2px solid #dc2626!important}
-.content.bg-ahi .ins-prev-t{color:#fca5a5!important}
-.content.bg-ahi .ins-ai-content{color:#3d0a0a}
-.content.bg-ahi .ins-ai-content h4{color:#7f1d1d}
-.content.bg-ahi .ins-ai-content li{color:#3d0a0a}
-.content.bg-ahi .ins-ai-content strong,.content.bg-ahi .ins-ai-content b{color:#92400e}
-.content.bg-ahi .ins-loading{color:#3d0a0a}
 .content.bg-ahi .hub-link-ahi{color:#3d0a0a!important}
 /* Insight tab styles */
 :root{--ins-border:#2a3347;--ins-header:#0f1a2e}
-.ins-wrap{display:flex;flex-direction:column;gap:16px}
-.ins-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.ins-card-header{padding:12px 16px;background:linear-gradient(135deg,#0f1a2e,var(--surface2));font-weight:700;font-size:13px;color:var(--sky);border-bottom:1px solid var(--border)}
-.ins-loading{display:flex;align-items:center;gap:10px;padding:30px;color:var(--muted);font-size:13px}
-.ins-tbl{width:100%;border-collapse:collapse;font-size:11px}
-.ins-tbl th{padding:7px 10px;background:var(--surface2);color:var(--sky);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border);white-space:nowrap}
-.ins-tbl td{padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--text)}
-.ins-tbl tr:last-child td{border-bottom:none}
-.ins-tbl tr:hover td{background:var(--surface2)}
-.ins-hdr-p{color:var(--text)!important}
-.ins-hdr-v{color:var(--muted)!important;font-style:italic}
-.ins-hdr-g{color:var(--sky)!important}
-.ins-cur{color:var(--text);font-weight:600}
-.ins-prev{color:var(--muted)!important;font-style:italic}
-.ins-up{color:#4ade80!important;font-weight:700}
-.ins-dn{color:#f87171!important;font-weight:700}
-.ins-flat{color:var(--muted)!important}
-.ins-total td{background:#1e3a8a!important;color:#fff!important;font-weight:700;border-top:2px solid var(--sky)}
-.ins-total .ins-prev{color:#93c5fd!important}
-.ins-ai-content{padding:16px;font-size:13px;line-height:1.7;color:var(--text)}
-.ins-ai-content h4{color:var(--sky);margin:12px 0 6px;font-size:13px}
-.ins-ai-content ul{padding-left:20px;margin:4px 0}
-.ins-ai-content li{margin:4px 0;color:var(--text)}
-.ins-ai-content b,.ins-ai-content strong{color:var(--amber)}
 .spin{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--sky);border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
@@ -917,146 +813,6 @@ function mkC(id,type,labels,datasets,opts={}){
 }
 const CLR=['#38bdf8','#fb7185','#34d399','#a78bfa','#fbbf24','#06b6d4','#f97316','#ec4899','#84cc16','#14b8a6','#a855f7'];
 
-function renderInsight(pid, fRows, pRows, hubList){
-  const pane = document.getElementById(pid+'_tab_insight');
-  if(!pane) return;
-  pane.innerHTML = '<div class="ins-wrap"><div class="ins-loading"><div class="spin"></div> Memuat insight...</div></div>';
-  const isMulti = pid==='all'||pid==='ahi'||pid==='hci';
-  const hList = hubList||(pid==='ahi'?AHI_HUBS:pid==='hci'?HCI_HUBS:HUBS);
-
-  function im(rows){
-    const n=rows.length; if(!n) return{trip:0,do_:0,dp:0,ujp:0,do_t:0,dp_t:0,ujp_t:0};
-    let d=0,dp=0,u=0;
-    for(const r of rows){d+=r.do;dp+=(r.dp||0);u+=r.ujp;}
-    return{trip:n,do_:d,dp,ujp:u,do_t:n?+(d/n).toFixed(1):0,dp_t:n?+(dp/n).toFixed(1):0,ujp_t:n?Math.round(u/n):0};
-  }
-
-  const cols=[
-    {k:'trip', lb:'Trip',    fn:fmt,  r:false},
-    {k:'do_',  lb:'Total DO',fn:fmt,  r:false},
-    {k:'dp',   lb:'Total DP',fn:fmt,  r:false},
-    {k:'ujp',  lb:'Total UJP',fn:fmtM,r:false},
-    {k:'do_t', lb:'DO/Trip', fn:fmtD, r:true},
-    {k:'dp_t', lb:'DP/Trip', fn:fmtD, r:true},
-    {k:'ujp_t',lb:'UJP/Trip',fn:fmtM, r:true},
-  ];
-
-  function gc(cur,prev){
-    if(!prev||prev===0) return '<td class="num ins-flat">-</td>';
-    const p=(cur-prev)/prev*100,c=p>0?'ins-up':'ins-dn',s=p>0?'▲':'▼';
-    return '<td class="num '+c+'">'+s+Math.abs(p).toFixed(1)+'%</td>';
-  }
-
-  function buildTable(entries,rowLbl){
-    const h1='<tr><th rowspan="2">'+rowLbl+'</th>'+cols.map(c=>'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--ins-border)">'+c.lb+'</th>').join('')+'</tr>';
-    const h2='<tr>'+cols.map(()=>'<th class="num ins-hdr-p">Periode</th><th class="num ins-hdr-v">Before</th><th class="num ins-hdr-g">Growth</th>').join('')+'</tr>';
-    const rows=entries.map(e=>{
-      const cc=e.cls?'class="'+e.cls+'"':'',pid=e.pid?'data-pid="'+e.pid+'" onclick="showPage(this.dataset.pid)" style="cursor:pointer"':'';
-      return '<tr><td '+cc+' '+pid+'>'+e.label+'</td>'
-        +cols.map(c=>'<td class="num ins-cur">'+c.fn(e.cf[c.k])+'</td><td class="num ins-prev">'+c.fn(e.cp[c.k])+'</td>'+gc(e.cf[c.k],e.cp[c.k])).join('')
-        +'</tr>';
-    }).join('');
-    const allF=im(fRows),allP=im(pRows||[]);
-    const tr='<tr class="ins-total"><td>⚡ TOTAL</td>'
-      +cols.map(c=>'<td class="num">'+c.fn(allF[c.k])+'</td><td class="num ins-prev-t">'+c.fn(allP[c.k])+'</td>'+gc(allF[c.k],allP[c.k])).join('')
-      +'</tr>';
-    return '<div style="overflow-x:auto"><table class="ins-tbl"><thead>'+h1+h2+'</thead><tbody>'+rows+tr+'</tbody></table></div>';
-  }
-
-  let entries=[],title='';
-  if(isMulti){
-    title=pid==='all'?'📊 Perbandingan Per Hub — ALL':pid==='hci'?'📊 Perbandingan Per Hub — HCI':'📊 Perbandingan Per Hub — AHI';
-    entries=hList.map(hub=>({
-      label:'Hub '+hub, pid:HUB_PAGE[hub]||'',
-      cls:getBU(hub)==='HCI'?'hub-link-hci':'hub-link-ahi',
-      cf:im(fRows.filter(r=>r.hub===hub)),
-      cp:im((pRows||[]).filter(r=>r.hub===hub))
-    }));
-  } else {
-    const hubName=NAV.find(n=>n.id===pid)?.hub||'';
-    title='📊 Perbandingan Per Jalur — '+hubName;
-    const jalurs=[...new Set(fRows.map(r=>r.jalur||('(kosong)')))].sort();
-    entries=jalurs.map(j=>({
-      label:j, pid:null, cls:'',
-      cf:im(fRows.filter(r=>(r.jalur||('(kosong)'))===j)),
-      cp:im((pRows||[]).filter(r=>(r.jalur||('(kosong)'))===j))
-    }));
-  }
-
-  const allF=im(fRows),allP=im(pRows||[]);
-  const top=entries.slice(0,8).map(e=>e.label+': Trip='+e.cf.trip+'(prev:'+e.cp.trip+'), DO='+e.cf.do_+'(prev:'+e.cp.do_+'), UJP='+fmtM(e.cf.ujp)+'(prev:'+fmtM(e.cp.ujp)+'), DO/Trip='+e.cf.do_t+'(prev:'+e.cp.do_t+')').join('; ');
-  const summary='Dashboard logistik. TOTAL: Trip='+allF.trip+'(prev:'+allP.trip+'), DO='+allF.do_+'(prev:'+allP.do_+'), DP='+allF.dp+'(prev:'+allP.dp+'), UJP='+fmtM(allF.ujp)+'(prev:'+fmtM(allP.ujp)+'), DO/Trip='+allF.do_t+'(prev:'+allP.do_t+'), DP/Trip='+allF.dp_t+'(prev:'+allP.dp_t+'), UJP/Trip='+fmtM(allF.ujp_t)+'(prev:'+fmtM(allP.ujp_t)+'). Detail: '+top;
-
-  pane.innerHTML='<div class="ins-wrap"><div class="ins-card"><div class="ins-card-header">'+title+'</div>'+buildTable(entries,isMulti?'Hub':'Jalur')+'</div><div class="ins-card" id="ins-ai-'+pid+'"><div class="ins-card-header">🤖 AI Insight & Action Plan</div><div class="ins-loading"><div class="spin"></div> Menganalisis data...</div></div></div>';
-
-  // Generate insight locally from data
-  function pct(cur,prev){return prev?((cur-prev)/prev*100):null;}
-  function sign(v){return v>0?'+':'';} 
-  function arrow(v){return v>2?'▲':v<-2?'▼':'→';}
-  function cls(v){return v>2?'ins-up':v<-2?'ins-dn':'ins-flat';}
-  function fmt_pct(v){return v===null?'N/A':sign(v)+v.toFixed(1)+'%';}
-
-  const pTrip=pct(allF.trip,allP.trip), pDO=pct(allF.do_,allP.do_);
-  const pDP=pct(allF.dp,allP.dp), pUJP=pct(allF.ujp,allP.ujp);
-  const pDOT=pct(allF.do_t,allP.do_t), pDPT=pct(allF.dp_t,allP.dp_t);
-  const pUJPT=pct(allF.ujp_t,allP.ujp_t);
-
-  // Determine overall health
-  const positives=[pDO,pDOT].filter(v=>v!==null&&v>2).length;
-  const negatives=[pTrip,pDO].filter(v=>v!==null&&v<-2).length;
-  const health = negatives>=2?'⚠️ Perlu Perhatian': positives>=2?'✅ Operasional Positif':'⚡ Operasional Stabil';
-  const healthClr = negatives>=2?'#f87171': positives>=2?'#4ade80':'#fbbf24';
-
-  // Top/bottom hub analysis (for multi-hub)
-  let topAnalysis='';
-  if(isMulti && entries.length>1){
-    const sorted=[...entries].sort((a,b)=>b.cf.do_t-a.cf.do_t);
-    const top3=sorted.slice(0,3).map(e=>e.label.replace('Hub ','')+' ('+fmtD(e.cf.do_t)+')').join(', ');
-    const btm3=[...entries].sort((a,b)=>a.cf.do_t-b.cf.do_t).slice(0,3).map(e=>e.label.replace('Hub ','')+' ('+fmtD(e.cf.do_t)+')').join(', ');
-    const bestGrow=[...entries].filter(e=>e.cp.trip>0).sort((a,b)=>pct(b.cf.trip,b.cp.trip)-pct(a.cf.trip,a.cp.trip))[0];
-    const worstGrow=[...entries].filter(e=>e.cp.trip>0).sort((a,b)=>pct(a.cf.trip,a.cp.trip)-pct(b.cf.trip,b.cp.trip))[0];
-    topAnalysis='<h4>🏆 Analisa Per Hub</h4><ul>'
-      +'<li>DO/Trip tertinggi: <b>'+top3+'</b></li>'
-      +'<li>DO/Trip terendah: <b>'+btm3+'</b></li>'
-      +(bestGrow?'<li>Growth Trip terbaik: <b>'+bestGrow.label.replace('Hub ','')+' ('+fmt_pct(pct(bestGrow.cf.trip,bestGrow.cp.trip))+')</b></li>':'')
-      +(worstGrow?'<li>Growth Trip terlemah: <b>'+worstGrow.label.replace('Hub ','')+' ('+fmt_pct(pct(worstGrow.cf.trip,worstGrow.cp.trip))+')</b></li>':'')
-      +'</ul>';
-  }
-
-  // Action plan based on conditions
-  const actions=[];
-  if(pTrip!==null&&pTrip<-5) actions.push('📌 Trip menurun signifikan — evaluasi kapasitas armada & jadwal pengiriman');
-  if(pDOT!==null&&pDOT<-3) actions.push('📌 DO/Trip turun — optimalkan konsolidasi muatan per perjalanan');
-  if(pUJPT!==null&&pUJPT>10) actions.push('📌 UJP/Trip naik — review komponen biaya UJP (BBM, Tol, Parkir)');
-  if(pDPT!==null&&pDPT<-5) actions.push('📌 DP/Trip turun — tinjau strategi distribusi ke drop point');
-  if(pDO!==null&&pDO>10) actions.push('📌 DO naik pesat — pastikan kapasitas operasional dapat mengimbangi');
-  if(actions.length===0) actions.push('📌 Pertahankan performa saat ini dengan monitoring rutin KPI mingguan');
-
-  const insHTML='<div style="padding:16px" class="ins-ai-content">'
-    +'<div style="padding:10px 14px;border-radius:8px;margin-bottom:14px;background:rgba(255,255,255,.07);border-left:4px solid '+healthClr+'">'
-    +'<b style="color:'+healthClr+';font-size:14px">'+health+'</b></div>'
-    +'<h4>📦 Demand & Volume</h4><ul>'
-    +'<li>Trip: <span class="'+cls(pTrip)+'">'+arrow(pTrip)+' '+fmt_pct(pTrip)+'</span> ('+fmt(allF.trip)+' vs prev '+fmt(allP.trip)+')</li>'
-    +'<li>Total DO: <span class="'+cls(pDO)+'">'+arrow(pDO)+' '+fmt_pct(pDO)+'</span> — '+(pDO>2?'demand meningkat':pDO<-2?'demand menurun':'demand stabil')+'</li>'
-    +'<li>Total DP: <span class="'+cls(pDP)+'">'+arrow(pDP)+' '+fmt_pct(pDP)+'</span></li>'
-    +'</ul>'
-    +'<h4>📊 Produktivitas per Trip</h4><ul>'
-    +'<li>DO/Trip: <span class="'+cls(pDOT)+'">'+arrow(pDOT)+' '+fmt_pct(pDOT)+'</span> ('+fmtD(allF.do_t)+' vs prev '+fmtD(allP.do_t)+')'+(pDOT<-3?' — produktivitas armada turun':' — produktivitas terjaga')+'</li>'
-    +'<li>DP/Trip: <span class="'+cls(pDPT)+'">'+arrow(pDPT)+' '+fmt_pct(pDPT)+'</span> ('+fmtD(allF.dp_t)+' vs prev '+fmtD(allP.dp_t)+')</li>'
-    +'</ul>'
-    +'<h4>💰 Biaya UJP</h4><ul>'
-    +'<li>Total UJP: <span class="'+cls(pUJP)+'">'+arrow(pUJP)+' '+fmt_pct(pUJP)+'</span> ('+fmtM(allF.ujp)+' vs prev '+fmtM(allP.ujp)+')</li>'
-    +'<li>UJP/Trip: <span class="'+cls(pUJPT)+'">'+arrow(pUJPT)+' '+fmt_pct(pUJPT)+'</span> ('+fmtM(allF.ujp_t)+' vs prev '+fmtM(allP.ujp_t)+')'+(pUJPT>5?' — perlu review efisiensi biaya':' — cost terkendali')+'</li>'
-    +'</ul>'
-    +topAnalysis
-    +'<h4>🎯 Action Plan</h4><ul>'
-    +actions.map(a=>'<li>'+a+'</li>').join('')
-    +'</ul></div>';
-
-  const el=document.getElementById('ins-ai-'+pid);
-  if(el) el.innerHTML='<div class="ins-card-header">💡 Insight & Action Plan</div>'+insHTML;
-}
-
 function switchTab(btn,pid,tab){
   btn.closest('.page-tabs').querySelectorAll('.page-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
   document.querySelectorAll('.tab-pane[data-pid="'+pid+'"]').forEach(t=>t.classList.remove('active'));
@@ -1073,7 +829,6 @@ function switchTab(btn,pid,tab){
     const {fRows,pRows,hList}=getCachedRows(pid);
     if(tab==='bbm') renderBBM(pid,fRows,pRows,hList);
     if(tab==='cost') renderCost(pid,fRows,pRows,hList);
-    if(tab==='insight') renderInsight(pid,fRows,pRows,hList);
   },0);
 }
 
@@ -1661,15 +1416,12 @@ function showPageMulti(bu, pids){
       <button class="page-tab active" onclick="switchTab(this,'multi_${bu}','overview')">📊 Overview</button>
       <button class="page-tab" onclick="switchTab(this,'multi_${bu}','bbm')">⛽ Review BBM</button>
       <button class="page-tab" onclick="switchTab(this,'multi_${bu}','cost')">💰 Review Cost</button>
-      <button class="page-tab" onclick="switchTab(this,'multi_${bu}','insight')">💡 Insight</button>
     </div>
     <div id="multi_${bu}_tab_overview" class="tab-pane active" data-pid="multi_${bu}">${kpiHTML(m,mp)}${hubGrowthTableHTML(fRows,pRows,hubNames)}</div>
     <div id="multi_${bu}_tab_bbm" class="tab-pane" data-pid="multi_${bu}"></div>
-    <div id="multi_${bu}_tab_cost" class="tab-pane" data-pid="multi_${bu}"></div>
-    <div id="multi_${bu}_tab_insight" class="tab-pane" data-pid="multi_${bu}"></div>`;
+    <div id="multi_${bu}_tab_cost" class="tab-pane" data-pid="multi_${bu}"></div>`;
     setTimeout(()=>renderBBM('multi_'+bu,fRows,pRows,hubNames),200);
     setTimeout(()=>renderCost('multi_'+bu,fRows,pRows,hubNames),400);
-    setTimeout(()=>renderInsight('multi_'+bu,fRows,pRows,hubNames),600);
   });
 }
 
@@ -1698,12 +1450,10 @@ function showPage(pid){
       <button class="page-tab active" onclick="switchTab(this,'${pid}','overview')">📊 Overview</button>
       <button class="page-tab" onclick="switchTab(this,'${pid}','bbm')">⛽ Review BBM</button>
       <button class="page-tab" onclick="switchTab(this,'${pid}','cost')">💰 Review Cost</button>
-      <button class="page-tab" onclick="switchTab(this,'${pid}','insight')">💡 Insight</button>
     </div>
     <div id="${pid}_tab_overview" class="tab-pane active" data-pid="${pid}">
       <div class="spin-wrap"><div class="spin"></div> Memuat data...</div>
     </div>
-    <div id="${pid}_tab_insight" class="tab-pane" data-pid="${pid}"></div>
     <div id="${pid}_tab_bbm" class="tab-pane" data-pid="${pid}"></div>
     <div id="${pid}_tab_cost" class="tab-pane" data-pid="${pid}"></div>
   </div>`;
@@ -1830,29 +1580,6 @@ function showPage(pid){
         wrap.innerHTML=buildCol(HCI_HUBS,'🔵 HUB HCI','#3b82f6')+buildCol(AHI_HUBS,'🔴 HUB AHI','#ef4444');
       },800);
     }
-
-    const hm=(hList||HUBS).map(h=>({h,m:metrics(fRows.filter(r=>r.hub===h))}));
-    const hasHub=hm.length>1;
-    document.getElementById(pid+'_tab_insight').innerHTML=`
-      <div class="chart-grid">
-        <div class="chart-card"><div class="chart-title">📈 Trend Trip per Bulan</div><div class="chart-wrap"><canvas id="${pid}c1"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">💰 Total Cost per Bulan (Juta)</div><div class="chart-wrap"><canvas id="${pid}c2"></canvas></div></div>
-      </div>
-      <div class="chart-grid">
-        <div class="chart-card"><div class="chart-title">🍩 DO Cust vs Store</div><div class="chart-wrap"><canvas id="${pid}c3"></canvas></div></div>
-        ${hasHub?`<div class="chart-card"><div class="chart-title">🏆 Trip per Hub</div><div class="chart-wrap"><canvas id="${pid}c4"></canvas></div></div>`:''}
-      </div>
-      ${hasHub?`<div class="chart-grid">
-        <div class="chart-card"><div class="chart-title">💵 Cost/Trip per Hub (Rb)</div><div class="chart-wrap"><canvas id="${pid}c5"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">📊 Ratio per Hub</div>
-          <div style="overflow-x:auto;max-height:200px"><table><thead><tr>
-            <th>Hub</th><th class="num">DO/Trip</th><th class="num">Cost/Trip</th><th class="num">BBM/Trip</th><th class="num">KM/Trip</th>
-          </tr></thead><tbody>${hm.map(({h,m})=>{const bu=getBU(h),cls=bu==='HCI'?'hub-link-hci':'hub-link-ahi';return`<tr>
-            <td class="${cls}" onclick="showPage('${HUB_PAGE[h]||''}')">${h}</td>
-            <td class="num ratio-val">${fmtD(m.do_per_trip)}</td><td class="num ratio-val">${fmtM(m.cost_per_trip)}</td>
-            <td class="num ratio-val">${fmtM(m.bbm_per_trip)}</td><td class="num ratio-val">${fmtD(m.km_per_trip)}</td></tr>`;}).join('')}
-          </tbody></table></div>
-        </div></div>`:''}`;
   });
 }
 
