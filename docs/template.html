@@ -233,6 +233,12 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;fo
 /* KPI */
 .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
 .kpi-grid.kpi-grid-4{grid-template-columns:repeat(4,1fr)}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
+.chart-card .chart-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px}
+.chart-card .chart-box{position:relative;height:250px}
+.chart-card .chart-empty{height:250px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+@media(max-width:900px){.chart-row{grid-template-columns:1fr}}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;transition:transform .15s,box-shadow .15s}
 .kpi:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
@@ -680,6 +686,65 @@ function deltaKPI(cur,prev,key){
 }
 
 // ── KPI ───────────────────────────────────────────────────────────────────────
+// ── Grafik bulanan (Overview): tidak ikut filter tanggal, hanya ikut pilihan site ──
+const MON_ID=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function monthlyData(rows){
+  const mm={};let last='';
+  for(const r of rows){
+    const d=r.d;if(!isValidD(d))continue;
+    if(d>last)last=d;
+    const k=d.substring(0,7);
+    const o=mm[k]||(mm[k]={doa:0,dp:0,trip:0});
+    o.doa+=(r.doa||0);o.dp+=(r.dp||0);o.trip++;
+  }
+  const keys=Object.keys(mm).sort();
+  if(!keys.length)return null;
+  // isi bulan kosong di antara bulan pertama dan terakhir
+  const out=[];let [y,m]=keys[0].split('-').map(Number);const [ly,lm]=keys[keys.length-1].split('-').map(Number);
+  while(y<ly||(y===ly&&m<=lm)){
+    const k=y+'-'+String(m).padStart(2,'0');const o=mm[k]||{doa:0,dp:0,trip:0};
+    let label=MON_ID[m-1]+(keys[0].slice(0,4)!==keys[keys.length-1].slice(0,4)?" '"+String(y).slice(2):'');
+    // bulan terakhir belum penuh -> tandai "s/d tanggal terakhir"
+    if(k===keys[keys.length-1]){
+      const dim=new Date(y,m,0).getDate(),ld=+last.slice(8,10);
+      if(ld<dim)label+=' (s/d '+ld+')';
+    }
+    out.push({label,doa:o.doa,dp:o.dp,trip:o.trip,dopt:o.trip?o.doa/o.trip:0,dppt:o.trip?o.dp/o.trip:0});
+    m++;if(m>12){m=1;y++;}
+  }
+  return out;
+}
+function monthlyChartsHTML(pid){
+  return `<div class="chart-row">
+    <div class="chart-card"><div class="chart-title">📊 Trend DO &amp; DP by Month</div><div class="chart-box"><canvas id="mcDO_${pid}"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">📈 Productivity by Month</div><div class="chart-box"><canvas id="mcProd_${pid}"></canvas></div></div>
+  </div>`;
+}
+function renderMonthlyCharts(pid,rows){
+  const a=document.getElementById('mcDO_'+pid),b=document.getElementById('mcProd_'+pid);
+  if(!a||!b)return;
+  const data=monthlyData(rows);
+  if(!data||typeof Chart==='undefined'){
+    const msg=!data?'Belum ada data':'Grafik tidak dapat dimuat';
+    [a,b].forEach(c=>{c.parentNode.innerHTML='<div class="chart-empty">'+msg+'</div>';});
+    return;
+  }
+  const labels=data.map(x=>x.label);
+  const tick={color:'#64748b',font:{size:10}},grid={color:'#e2e8f0'};
+  const leg={labels:{color:'#475569',font:{size:11},boxWidth:12}};
+  const idn=v=>Number(v).toLocaleString('id-ID');
+  mkC('mcDO_'+pid,'bar',labels,[
+    {label:'DO (Actual)',data:data.map(x=>x.doa),backgroundColor:'#0ea5e9',borderRadius:3},
+    {label:'DP',data:data.map(x=>x.dp),backgroundColor:'#f59e0b',borderRadius:3}
+  ],{plugins:{legend:leg,tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+idn(c.parsed.y)}}},
+     scales:{x:{ticks:tick,grid:{display:false}},y:{beginAtZero:true,ticks:{...tick,callback:v=>idn(v)},grid}}});
+  mkC('mcProd_'+pid,'line',labels,[
+    {label:'DO/Trip',data:data.map(x=>+x.dopt.toFixed(2)),borderColor:'#0ea5e9',backgroundColor:'#0ea5e9',tension:.25,pointRadius:3,borderWidth:2},
+    {label:'DP/Trip',data:data.map(x=>+x.dppt.toFixed(2)),borderColor:'#f59e0b',backgroundColor:'#f59e0b',tension:.25,pointRadius:3,borderWidth:2}
+  ],{plugins:{legend:leg,tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+Number(c.parsed.y).toLocaleString('id-ID',{maximumFractionDigits:1})}}},
+     scales:{x:{ticks:tick,grid:{display:false}},y:{beginAtZero:true,ticks:tick,grid}}});
+}
+
 function kpiHTML(m,mp){
   const d=(k)=>mp?deltaKPI(m,mp,k):'';
   return`<div class="kpi-grid kpi-grid-4">
@@ -1434,9 +1499,10 @@ function showPageMulti(bu, pids){
       <button class="page-tab" onclick="switchTab(this,'multi_${bu}','cost')">💰 Review UJP</button>
       <button class="page-tab" onclick="switchTab(this,'multi_${bu}','bbm')">⛽ Review BBM</button>
     </div>
-    <div id="multi_${bu}_tab_overview" class="tab-pane active" data-pid="multi_${bu}">${kpiHTML(m,mp)}${hubGrowthTableHTML(fRows,pRows,hubNames)}</div>
+    <div id="multi_${bu}_tab_overview" class="tab-pane active" data-pid="multi_${bu}">${kpiHTML(m,mp)}${monthlyChartsHTML('multi_'+bu)}${hubGrowthTableHTML(fRows,pRows,hubNames)}</div>
     <div id="multi_${bu}_tab_bbm" class="tab-pane" data-pid="multi_${bu}"></div>
     <div id="multi_${bu}_tab_cost" class="tab-pane" data-pid="multi_${bu}"></div>`;
+    renderMonthlyCharts('multi_'+bu,allRows.filter(r=>hubNames.includes(r.hub)));
     setTimeout(()=>renderBBM('multi_'+bu,fRows,pRows,hubNames),200);
     setTimeout(()=>renderCost('multi_'+bu,fRows,pRows,hubNames),400);
   });
@@ -1523,7 +1589,7 @@ function showPage(pid){
 
     const mapHTML=(pid==='all'||pid==='ahi'||pid==='hci')?`<div class="map-card"><div class="map-header">🗺️ Peta Lokasi Hub</div><div id="hubMap"><div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px"><div class="spin" style="margin-right:8px"></div>Memuat peta...</div></div></div>`:'';
 
-    document.getElementById(pid+'_tab_overview').innerHTML=`${kpiHTML(m,mp)}${mapHTML}${extra}
+    document.getElementById(pid+'_tab_overview').innerHTML=`${kpiHTML(m,mp)}${monthlyChartsHTML(pid)}${mapHTML}${extra}
       ${pid==='all' ? '' : `
       <div class="sub-nav">
         <button class="sub-tab active" onclick="showSub(this,'${pid}','j')">📍 Per Jalur</button>
@@ -1535,6 +1601,7 @@ function showPage(pid){
       <div id="${pid}_a" class="sec-block">${personHTML(fRows,pRows,'ast','👤 Top Asisten Driver','tA'+pid,showHub)}</div>
       `}`;
 
+    renderMonthlyCharts(pid,getRows(pid));
     _cFR=fRows;_cPR=pRows;_cHL=hList;_cPid=pid;
     setTimeout(()=>renderMap(fRows, hList),600);
     // Tab Review BBM & Review Cost dirender saat tab diklik (lihat switchTab), tidak di-render otomatis di background
