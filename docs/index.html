@@ -966,20 +966,13 @@ function renderCost(pid, fRows, pRows, hubList){
     return '<div class="kpi-delta '+cls+'">'+sign+' '+Math.abs(pct).toFixed(1)+'% vs Before ('+fmtM(prev)+')</div>';
   }
 
-  // KPI 1: Main cost cards
-  const mainCards = '<div class="kpi-grid" style="margin-bottom:16px">'
-    +'<div class="kpi" style="border-top:3px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.15),var(--surface))"><div class="kpi-label" style="color:#f59e0b;font-weight:700">Total Cost</div><div class="kpi-value" style="color:#ffffff!important;font-size:22px!important">'+fmtM(c.cost)+'</div>'+costDelta(c.cost,p.cost)+'<div class="kpi-sub" style="color:#fde68a">'+fmtM(c.trip?Math.round(c.cost/c.trip):0)+'/trip</div></div>'
-    +'<div class="kpi t-sky"><div class="kpi-label">Total UJP</div><div class="kpi-value">'+fmtM(c.ujp)+'</div>'+costDelta(c.ujp,p.ujp)+'<div class="kpi-sub">'+fmtM(c.trip?Math.round(c.ujp/c.trip):0)+'/trip</div></div>'
-    +'<div class="kpi t-amber"><div class="kpi-label">Total MPP Fee</div><div class="kpi-value">'+fmtM(c.mpp)+'</div>'+costDelta(c.mpp,p.mpp)+'<div class="kpi-sub">'+fmtM(c.trip?Math.round(c.mpp/c.trip):0)+'/trip</div></div>'
-    +'<div class="kpi t-cyan"><div class="kpi-label">Total VR</div><div class="kpi-value">'+fmtM(c.vr)+'</div>'+costDelta(c.vr,p.vr)+'<div class="kpi-sub">'+fmtM(c.trip?Math.round(c.vr/c.trip):0)+'/trip</div></div>'
-    +'</div>'
-
-  // KPI 2: UJP breakdown cards
+  // Kartu UJP: Total UJP + breakdown (Fuel, Toll, Parking, Others)
   const ujpCards = '<div class="tbl-wrap" style="margin-bottom:16px">'
-    +'<div class="tbl-head"><div class="tbl-title">💡 Overview Cost UJP — Breakdown</div></div>'
-    +'<div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">'
-    +[['BBM','bbm','t-amber'],['Tol','tol','t-sky'],['Parkir','pkr','t-green'],['Others','oth','t-cyan']].map(([lbl,key,tc])=>{
-      const val=c[key],pval=p[key],pct=c.trip?+(val/c.cost*100).toFixed(1):0;
+    +'<div class="tbl-head"><div class="tbl-title">💡 Overview UJP</div></div>'
+    +'<div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">'
+    +'<div class="kpi t-sky" style="margin:0"><div class="kpi-label">Total UJP</div><div class="kpi-value">'+fmtM(c.ujp)+'</div>'+costDelta(c.ujp,p.ujp)+'<div class="kpi-sub">'+fmtM(c.trip?Math.round(c.ujp/c.trip):0)+'/trip</div></div>'
+    +[['Fuel (BBM)','bbm','t-amber'],['Toll','tol','t-sky'],['Parking','pkr','t-green'],['Others','oth','t-cyan']].map(([lbl,key,tc])=>{
+      const val=c[key],pval=p[key],pct=c.ujp?+(val/c.ujp*100).toFixed(1):0;
       return '<div class="kpi '+tc+'" style="margin:0">'
         +'<div class="kpi-label">'+lbl+'</div>'
         +'<div class="kpi-value">'+fmtM(val)+'</div>'
@@ -1003,47 +996,38 @@ function renderCost(pid, fRows, pRows, hubList){
       return '<tr>'
         +'<td class="'+cls+'" data-pid="'+(HUB_PAGE[hub]||'')+'" onclick="showPage(this.dataset.pid)" style="cursor:pointer">Hub '+hub+'</td>'
         +'<td class="num">'+fmt(cf.trip)+'</td>'+dg(cf.trip,cp.trip)
-        +'<td class="num">'+fmtM(cf.cost)+'</td>'+dg(cf.cost,cp.cost)
-        +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.cost/cf.trip):0)+'</td>'
         +'<td class="num">'+fmtM(cf.ujp)+'</td>'+dg(cf.ujp,cp.ujp)
+        +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.ujp/cf.trip):0)+'</td>'
         +'<td class="num">'+fmtM(cf.bbm)+'</td>'+dg(cf.bbm,cp.bbm)
         +'<td class="num">'+fmtM(cf.tol)+'</td>'+dg(cf.tol,cp.tol)
         +'<td class="num">'+fmtM(cf.pkr)+'</td>'+dg(cf.pkr,cp.pkr)
         +'<td class="num">'+fmtM(cf.oth)+'</td>'+dg(cf.oth,cp.oth)
-        +'<td class="num">'+fmtM(cf.mpp)+'</td>'+dg(cf.mpp,cp.mpp)
-        +'<td class="num">'+fmtM(cf.vr)+'</td>'+dg(cf.vr,cp.vr)
         +'</tr>';
     }).join('');
 
     const totalRow = '<tr style="background:#1e3a8a;border-top:2px solid var(--sky)">'
       +'<td style="color:#fff;font-weight:700">⚡ TOTAL</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmt(c.trip)+'</td>'+growthCell(c.trip,p.trip)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.cost)+'</td>'+growthCell(c.cost,p.cost)
-      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.cost/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.ujp)+'</td>'+growthCell(c.ujp,p.ujp)
+      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.ujp/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.bbm)+'</td>'+growthCell(c.bbm,p.bbm)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.tol)+'</td>'+growthCell(c.tol,p.tol)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.pkr)+'</td>'+growthCell(c.pkr,p.pkr)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.oth)+'</td>'+growthCell(c.oth,p.oth)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.mpp)+'</td>'+growthCell(c.mpp,p.mpp)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.vr)+'</td>'+growthCell(c.vr,p.vr)
       +'</tr>';
 
-        tableSection = '<div class="tbl-wrap"><div class="tbl-head"><div class="tbl-title">💰 Detail Cost per Hub</div></div>'
+        tableSection = '<div class="tbl-wrap"><div class="tbl-head"><div class="tbl-title">💰 Detail UJP per Hub</div></div>'
       +'<div style="overflow-x:auto"><table>'
       +'<thead><tr><th rowspan="2">Hub</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Trip</th>'
-      +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Total Cost</th>'
-      +'<th class="num" rowspan="2">Cost/Trip</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Total UJP</th>'
+      +'<th class="num" rowspan="2">UJP/Trip</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">BBM</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Tol</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Parkir</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Others</th>'
-      +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">MPP Fee</th>'
-      +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">VR</th>'
       +'</tr><tr>'
-      +Array(9).fill(0).map(()=>'<th class="num">Periode</th><th class="num" style="color:var(--muted)">Before</th><th class="num">Growth</th>').join('')
+      +Array(6).fill(0).map(()=>'<th class="num">Periode</th><th class="num" style="color:var(--muted)">Before</th><th class="num">Growth</th>').join('')
       +'</tr></thead><tbody>'
       +hList.map(hub=>{
         const hf=fRows.filter(r=>r.hub===hub),hp=pRows?pRows.filter(r=>r.hub===hub):[];
@@ -1054,84 +1038,69 @@ function renderCost(pid, fRows, pRows, hubList){
         return '<tr>'
           +'<td class="'+cls+'" data-pid="'+(HUB_PAGE[hub]||'')+'" onclick="showPage(this.dataset.pid)" style="cursor:pointer">Hub '+hub+'</td>'
           +'<td class="num">'+fmt(cf.trip)+'</td>'+pv(cp.trip)+dg(cf.trip,cp.trip)
-          +'<td class="num">'+fmtM(cf.cost)+'</td>'+pv(cp.cost)+dg(cf.cost,cp.cost)
-          +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.cost/cf.trip):0)+'</td>'
           +'<td class="num">'+fmtM(cf.ujp)+'</td>'+pv(cp.ujp)+dg(cf.ujp,cp.ujp)
+          +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.ujp/cf.trip):0)+'</td>'
           +'<td class="num">'+fmtM(cf.bbm)+'</td>'+pv(cp.bbm)+dg(cf.bbm,cp.bbm)
           +'<td class="num">'+fmtM(cf.tol)+'</td>'+pv(cp.tol)+dg(cf.tol,cp.tol)
           +'<td class="num">'+fmtM(cf.pkr)+'</td>'+pv(cp.pkr)+dg(cf.pkr,cp.pkr)
           +'<td class="num">'+fmtM(cf.oth)+'</td>'+pv(cp.oth)+dg(cf.oth,cp.oth)
-          +'<td class="num">'+fmtM(cf.mpp)+'</td>'+pv(cp.mpp)+dg(cf.mpp,cp.mpp)
-          +'<td class="num">'+fmtM(cf.vr)+'</td>'+pv(cp.vr)+dg(cf.vr,cp.vr)
           +'</tr>';
       }).join('')
       +'<tr style="background:#1e3a8a;border-top:2px solid var(--sky)">'
       +'<td style="color:#fff;font-weight:700">⚡ TOTAL</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmt(c.trip)+'</td><td class="num" style="color:#93c5fd">'+fmt(p.trip)+'</td>'+growthCell(c.trip,p.trip)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.cost)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.cost)+'</td>'+growthCell(c.cost,p.cost)
-      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.cost/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.ujp)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.ujp)+'</td>'+growthCell(c.ujp,p.ujp)
+      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.ujp/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.bbm)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.bbm)+'</td>'+growthCell(c.bbm,p.bbm)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.tol)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.tol)+'</td>'+growthCell(c.tol,p.tol)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.pkr)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.pkr)+'</td>'+growthCell(c.pkr,p.pkr)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.oth)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.oth)+'</td>'+growthCell(c.oth,p.oth)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.mpp)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.mpp)+'</td>'+growthCell(c.mpp,p.mpp)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.vr)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.vr)+'</td>'+growthCell(c.vr,p.vr)
       +'</tr></tbody></table></div></div>';
   } else {
     // Single hub: detail per jalur
     const jalurGrp = {};
     fRows.forEach(r=>{const j=r.jalur||'(kosong)';if(!jalurGrp[j])jalurGrp[j]=[];jalurGrp[j].push(r);});
-    const jalurEntries = Object.entries(jalurGrp).sort((a,b)=>cm(b[1]).cost-cm(a[1]).cost);
+    const jalurEntries = Object.entries(jalurGrp).sort((a,b)=>cm(b[1]).ujp-cm(a[1]).ujp);
 
     const jalurRows = jalurEntries.map(([j,rs],i)=>{
       const cf=cm(rs), pj=pRows?pRows.filter(r=>r.jalur===j):[], cp=cm(pj);
       return '<tr>'
         +'<td class="rank '+(i<3?'r'+(i+1):'')+'>'+(i+1)+'</td><td>'+j+'</td>'
         +'<td class="num">'+fmt(cf.trip)+'</td>'+growthCell(cf.trip,cp.trip)
-        +'<td class="num">'+fmtM(cf.cost)+'</td>'+growthCell(cf.cost,cp.cost)
-        +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.cost/cf.trip):0)+'</td>'
         +'<td class="num">'+fmtM(cf.ujp)+'</td>'+growthCell(cf.ujp,cp.ujp)
+        +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.ujp/cf.trip):0)+'</td>'
         +'<td class="num">'+fmtM(cf.bbm)+'</td>'+growthCell(cf.bbm,cp.bbm)
         +'<td class="num">'+fmtM(cf.tol)+'</td>'+growthCell(cf.tol,cp.tol)
         +'<td class="num">'+fmtM(cf.pkr)+'</td>'+growthCell(cf.pkr,cp.pkr)
         +'<td class="num">'+fmtM(cf.oth)+'</td>'+growthCell(cf.oth,cp.oth)
-        +'<td class="num">'+fmtM(cf.mpp)+'</td>'+growthCell(cf.mpp,cp.mpp)
-        +'<td class="num">'+fmtM(cf.vr)+'</td>'+growthCell(cf.vr,cp.vr)
         +'</tr>';
     }).join('');
 
     const totalRow2 = '<tr style="background:#1e3a8a;border-top:2px solid var(--sky)">'
       +'<td colspan="2" style="color:#fff;font-weight:700">⚡ TOTAL</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmt(c.trip)+'</td>'+growthCell(c.trip,p.trip)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.cost)+'</td>'+growthCell(c.cost,p.cost)
-      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.cost/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.ujp)+'</td>'+growthCell(c.ujp,p.ujp)
+      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.ujp/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.bbm)+'</td>'+growthCell(c.bbm,p.bbm)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.tol)+'</td>'+growthCell(c.tol,p.tol)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.pkr)+'</td>'+growthCell(c.pkr,p.pkr)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.oth)+'</td>'+growthCell(c.oth,p.oth)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.mpp)+'</td>'+growthCell(c.mpp,p.mpp)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.vr)+'</td>'+growthCell(c.vr,p.vr)
       +'</tr>';
 
         const tblId = 'cJ' + pid;
-    tableSection = '<div class="tbl-wrap"><div class="tbl-head"><div class="tbl-title">💰 Detail Cost per Jalur</div>'
+    tableSection = '<div class="tbl-wrap"><div class="tbl-head"><div class="tbl-title">💰 Detail UJP per Jalur</div>'
       +'<input class="tbl-search" data-tbl="cJ" data-pid="'+pid+'" placeholder="Cari jalur..." oninput="ftbl(this,this.dataset.tbl+this.dataset.pid)"></div>'
       +'<div style="overflow-x:auto"><table id="cJ'+pid+'">'
       +'<thead><tr><th class="rank" rowspan="2">#</th><th rowspan="2">Jalur</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Trip</th>'
-      +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Total Cost</th>'
-      +'<th class="num" rowspan="2">Cost/Trip</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Total UJP</th>'
+      +'<th class="num" rowspan="2">UJP/Trip</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">BBM</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Tol</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Parkir</th>'
       +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">Others</th>'
-      +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">MPP Fee</th>'
-      +'<th class="num" colspan="3" style="text-align:center;border-bottom:1px solid var(--border)">VR</th>'
       +'</tr><tr>'
-      +Array(9).fill(0).map(()=>'<th class="num">Periode</th><th class="num" style="color:var(--muted)">Before</th><th class="num">Growth</th>').join('')
+      +Array(6).fill(0).map(()=>'<th class="num">Periode</th><th class="num" style="color:var(--muted)">Before</th><th class="num">Growth</th>').join('')
       +'</tr></thead><tbody>'
       +jalurEntries.map(([j,rs],i)=>{
         const cf=cm(rs),pj=pRows?pRows.filter(r=>r.jalur===j):[],cp=cm(pj);
@@ -1140,33 +1109,27 @@ function renderCost(pid, fRows, pRows, hubList){
         return '<tr>'
           +'<td class="rank '+(i<3?'r'+(i+1):'')+'">'+(i+1)+'</td><td>'+j+'</td>'
           +'<td class="num">'+fmt(cf.trip)+'</td>'+pv(cp.trip)+dg(cf.trip,cp.trip)
-          +'<td class="num">'+fmtM(cf.cost)+'</td>'+pv(cp.cost)+dg(cf.cost,cp.cost)
-          +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.cost/cf.trip):0)+'</td>'
           +'<td class="num">'+fmtM(cf.ujp)+'</td>'+pv(cp.ujp)+dg(cf.ujp,cp.ujp)
+          +'<td class="num ratio-val">'+fmtM(cf.trip?Math.round(cf.ujp/cf.trip):0)+'</td>'
           +'<td class="num">'+fmtM(cf.bbm)+'</td>'+pv(cp.bbm)+dg(cf.bbm,cp.bbm)
           +'<td class="num">'+fmtM(cf.tol)+'</td>'+pv(cp.tol)+dg(cf.tol,cp.tol)
           +'<td class="num">'+fmtM(cf.pkr)+'</td>'+pv(cp.pkr)+dg(cf.pkr,cp.pkr)
           +'<td class="num">'+fmtM(cf.oth)+'</td>'+pv(cp.oth)+dg(cf.oth,cp.oth)
-          +'<td class="num">'+fmtM(cf.mpp)+'</td>'+pv(cp.mpp)+dg(cf.mpp,cp.mpp)
-          +'<td class="num">'+fmtM(cf.vr)+'</td>'+pv(cp.vr)+dg(cf.vr,cp.vr)
           +'</tr>';
       }).join('')
       +'<tr style="background:#1e3a8a;border-top:2px solid var(--sky)">'
       +'<td colspan="2" style="color:#fff;font-weight:700">⚡ TOTAL</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmt(c.trip)+'</td><td class="num" style="color:#93c5fd">'+fmt(p.trip)+'</td>'+growthCell(c.trip,p.trip)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.cost)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.cost)+'</td>'+growthCell(c.cost,p.cost)
-      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.cost/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.ujp)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.ujp)+'</td>'+growthCell(c.ujp,p.ujp)
+      +'<td class="num" style="color:var(--sky);font-weight:700">'+fmtM(c.trip?Math.round(c.ujp/c.trip):0)+'</td>'
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.bbm)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.bbm)+'</td>'+growthCell(c.bbm,p.bbm)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.tol)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.tol)+'</td>'+growthCell(c.tol,p.tol)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.pkr)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.pkr)+'</td>'+growthCell(c.pkr,p.pkr)
       +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.oth)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.oth)+'</td>'+growthCell(c.oth,p.oth)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.mpp)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.mpp)+'</td>'+growthCell(c.mpp,p.mpp)
-      +'<td class="num" style="color:#fff;font-weight:700">'+fmtM(c.vr)+'</td><td class="num" style="color:#93c5fd">'+fmtM(p.vr)+'</td>'+growthCell(c.vr,p.vr)
       +'</tr></tbody></table></div></div>';
   }
 
-  pane.innerHTML = mainCards + ujpCards + tableSection;
+  pane.innerHTML = ujpCards + tableSection;
 }
 
 function renderBBM(pid, fRows, pRows, hubList){
@@ -1468,8 +1431,8 @@ function showPageMulti(bu, pids){
     </div>
     <div class="page-tabs">
       <button class="page-tab active" onclick="switchTab(this,'multi_${bu}','overview')">📊 Overview</button>
+      <button class="page-tab" onclick="switchTab(this,'multi_${bu}','cost')">💰 Review UJP</button>
       <button class="page-tab" onclick="switchTab(this,'multi_${bu}','bbm')">⛽ Review BBM</button>
-      <button class="page-tab" onclick="switchTab(this,'multi_${bu}','cost')">💰 Review Cost</button>
     </div>
     <div id="multi_${bu}_tab_overview" class="tab-pane active" data-pid="multi_${bu}">${kpiHTML(m,mp)}${hubGrowthTableHTML(fRows,pRows,hubNames)}</div>
     <div id="multi_${bu}_tab_bbm" class="tab-pane" data-pid="multi_${bu}"></div>
@@ -1502,8 +1465,8 @@ function showPage(pid){
     </div>
     <div class="page-tabs">
       <button class="page-tab active" onclick="switchTab(this,'${pid}','overview')">📊 Overview</button>
+      <button class="page-tab" onclick="switchTab(this,'${pid}','cost')">💰 Review UJP</button>
       <button class="page-tab" onclick="switchTab(this,'${pid}','bbm')">⛽ Review BBM</button>
-      <button class="page-tab" onclick="switchTab(this,'${pid}','cost')">💰 Review Cost</button>
     </div>
     <div id="${pid}_tab_overview" class="tab-pane active" data-pid="${pid}">
       <div class="spin-wrap"><div class="spin"></div> Memuat data...</div>
@@ -1572,7 +1535,7 @@ function showPage(pid){
       <div id="${pid}_a" class="sec-block">${personHTML(fRows,pRows,'ast','👤 Top Asisten Driver','tA'+pid,showHub)}</div>
       `}`;
 
-    if(pid==='all'||pid==='ahi'||pid==='hci')_cFR=fRows;_cPR=pRows;_cHL=hList;_cPid=pid;
+    _cFR=fRows;_cPR=pRows;_cHL=hList;_cPid=pid;
     setTimeout(()=>renderMap(fRows, hList),600);
     // Tab Review BBM & Review Cost dirender saat tab diklik (lihat switchTab), tidak di-render otomatis di background
   });
