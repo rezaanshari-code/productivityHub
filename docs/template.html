@@ -13,7 +13,7 @@
   --ahi:#dc2626;--hci:#1e3a8a;--all:#7c3aed;
   --sky:#38bdf8;--mint:#34d399;--amber:#fbbf24;--rose:#fb7185;--violet:#a78bfa;
   --text:#f1f5f9;--muted:#8892a4;--green:#10b981;--cyan:#06b6d4;--red:#ef4444;
-  --sidebar:220px
+  --sidebar:270px
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;font-size:14px;display:flex;flex-direction:column;height:100vh;overflow:hidden}
@@ -288,7 +288,7 @@ tr:hover td{background:var(--surface2)}
 /* MAP */
 .map-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
 .map-header{padding:10px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:13px;color:var(--sky);background:linear-gradient(135deg,var(--surface2),var(--surface))}
-#hubMap{height:300px;width:100%}
+#hubMap{width:100%;aspect-ratio:4/3;height:auto}
 .hub-map-label{background:rgba(13,17,23,.85)!important;border:1px solid rgba(56,189,248,.4)!important;border-radius:4px!important;color:#f1f5f9!important;font-size:10px!important;font-weight:700!important;padding:2px 6px!important;box-shadow:0 2px 6px rgba(0,0,0,.4)!important;white-space:nowrap!important}
 .hub-map-label::before{display:none!important}
 
@@ -316,9 +316,12 @@ tr:hover td{background:var(--surface2)}
 
 .hub-sel-count{font-size:10px;color:var(--muted);text-align:center;padding:2px 0 4px}
 .hub-opts{flex:1;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:#161b27;scrollbar-width:thin;display:flex;flex-direction:column;min-height:60px}
-.hub-opt{padding:6px 10px;font-size:12px;cursor:pointer;color:var(--text);display:flex!important;align-items:center;gap:8px;user-select:none;width:100%!important;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-opt{padding:6px 6px 6px 10px;font-size:12px;cursor:pointer;color:var(--text);display:flex!important;align-items:center;gap:6px;user-select:none;width:100%!important;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hub-opt:hover{background:rgba(255,255,255,.06)}
 .hub-opt input:checked~span{color:var(--sky);font-weight:600}
+.hub-opt .hub-nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hub-opt .hub-upd{margin-left:auto;flex-shrink:0;font-size:9px;font-weight:400;color:var(--muted)}
+.hub-opt input:checked~span.hub-upd{color:var(--muted);font-weight:400}
 .hub-opt input[type=checkbox]{accent-color:var(--sky);cursor:pointer;flex-shrink:0;width:13px;height:13px}
 
 .topbar-sep{width:1px;background:var(--border);height:28px;margin:0 16px;flex-shrink:0}
@@ -357,9 +360,9 @@ table tr.tbl-total-row td{color:#fff!important}
     <div class="presets">
       <button class="preset" onclick="setPreset('today',this)">Hari Ini</button>
       <button class="preset" onclick="setPreset('week',this)">7 Hari</button>
-      <button class="preset" onclick="setPreset('month',this)">Bulan Ini</button>
+      <button class="preset active" onclick="setPreset('month',this)">Bulan Ini</button>
       <button class="preset" onclick="setPreset('3month',this)">3 Bulan</button>
-      <button class="preset active" onclick="setPreset('all',this)">Semua</button>
+      <button class="preset" onclick="setPreset('all',this)">Semua</button>
     </div>
     <span class="topbar-filter-sep">|</span>
     <span class="topbar-filter-label">📊 Pembanding:</span>
@@ -382,9 +385,9 @@ table tr.tbl-total-row td{color:#fff!important}
     <div class="presets">
       <button class="preset" onclick="setPreset('today',this)">Hari Ini</button>
       <button class="preset" onclick="setPreset('week',this)">7 Hari</button>
-      <button class="preset" onclick="setPreset('month',this)">Bulan Ini</button>
+      <button class="preset active" onclick="setPreset('month',this)">Bulan Ini</button>
       <button class="preset" onclick="setPreset('3month',this)">3 Bulan</button>
-      <button class="preset active" onclick="setPreset('all',this)">Semua</button>
+      <button class="preset" onclick="setPreset('all',this)">Semua</button>
     </div>
     <span style="color:var(--muted);font-size:12px;margin:0 4px">|</span>
     <span class="filter-label">📊 Pembanding:</span>
@@ -428,6 +431,16 @@ const AHI_HUBS=HUBS.filter(h=>BU_OF[h]==='AHI');
 const HCI_HUBS=HUBS.filter(h=>BU_OF[h]==='HCI');
 const BY_HUB={};HUBS.forEach(h=>BY_HUB[h]=[]);RAW.forEach(r=>BY_HUB[r.hub].push(r));
 
+// ── Tanggal valid & tanggal terakhir update ───────────────────────────────────
+// Abaikan tanggal tidak wajar (salah input di sheet, mis. tahun 1897 / 2027): valid = 2020-01-01 s/d hari ini
+const _now=new Date();
+const TODAY=_now.getFullYear()+'-'+String(_now.getMonth()+1).padStart(2,'0')+'-'+String(_now.getDate()).padStart(2,'0');
+const isValidD=d=>!!d&&d>='2020-01-01'&&d<=TODAY;
+const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtUpd(d){return d?(+d.slice(8,10))+' '+MON_EN[+d.slice(5,7)-1]+"'"+d.slice(2,4):'-';}
+const HUB_LAST={};
+for(const r of RAW){ if(isValidD(r.d)&&(!HUB_LAST[r.hub]||r.d>HUB_LAST[r.hub])) HUB_LAST[r.hub]=r.d; }
+
 const NAV=[
   {id:'all',label:'🌐 ALL Hub',cls:'all-item',dot:'dot-all'},
   {id:'hci',label:'🔵 ALL HUB HCI',cls:'hci',dot:'dot-hci',group:'HCI'},
@@ -452,7 +465,7 @@ function addHubSelect(bu, hubs){
       ${hubs.map((h,i)=>`<label class="hub-opt" id="opt-${bu}-${i}">
         <input type="checkbox" value="${bu==='HCI'?'hci_'+i:'ahi_'+i}" onchange="hubSelChange('${bu}');hubSelDebounce('${bu}')">
         <span class="sidebar-dot ${dot}" style="flex-shrink:0"></span>
-        <span>Hub ${h}</span>
+        <span class="hub-nm">Hub ${h}</span><span class="hub-upd">upd ${fmtUpd(HUB_LAST[h])}</span>
       </label>`).join('')}
     </div>
 
@@ -502,9 +515,11 @@ NAV.forEach(n=>{
 });
 
 // ── Date state ────────────────────────────────────────────────────────────────
-const allDates=[...new Set(RAW.map(r=>r.d).filter(Boolean))].sort();
+const allDates=[...new Set(RAW.map(r=>r.d).filter(isValidD))].sort();
 const minDate=allDates[0],maxDate=allDates[allDates.length-1];
-document.getElementById('dateFrom').value=minDate;
+// Default periode: awal bulan dari tanggal terakhir update s/d tanggal terakhir update
+const defFrom=maxDate.substring(0,7)+'-01';
+document.getElementById('dateFrom').value=defFrom;
 document.getElementById('dateTo').value=maxDate;
 let _cFR=null,_cPR=null,_cPid=null,_cHL=null;
 function getCachedRows(pid){
@@ -514,7 +529,7 @@ function getCachedRows(pid){
   return {fRows:_cFR,pRows:_cPR,hList:_cHL};
 }
 function invalidateCache(){_cPid=null;}
-let filterFrom=minDate,filterTo=maxDate,prevFrom='',prevTo='',curPid='all';
+let filterFrom=defFrom,filterTo=maxDate,prevFrom='',prevTo='',curPid='all';
 
 function calcPrev(from,to){
   const f=new Date(from),t=new Date(to);
@@ -551,10 +566,10 @@ function onFilterChange(){
   updatePrevPeriod();showPage(curPid);
 }
 function resetFilter(){
-  document.getElementById('dateFrom').value=minDate;document.getElementById('dateTo').value=maxDate;
-  filterFrom=minDate;filterTo=maxDate;
+  document.getElementById('dateFrom').value=defFrom;document.getElementById('dateTo').value=maxDate;
+  filterFrom=defFrom;filterTo=maxDate;
   document.querySelectorAll('.preset').forEach(b=>b.classList.remove('active'));
-  document.querySelector('.preset[onclick*="all"]').classList.add('active');
+  document.querySelectorAll('.preset[onclick*="(\'month\'"]').forEach(b=>b.classList.add('active'));
   updatePrevPeriod();showPage(curPid);
 }
 function filt(rows){return rows.filter(r=>!r.d||(r.d>=filterFrom&&r.d<=filterTo));}
@@ -880,6 +895,10 @@ function renderMap(fRows, hubFilter){
       .addTo(mapInst);
     lbls.push({marker,r,trips:m.trips});
   });
+  // Auto-zoom: semua hub yang ditampilkan harus kelihatan di dalam peta
+  const pts=displayHubs.map(h=>HUB_COORDS[h]).filter(Boolean);
+  if(pts.length>1) map.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:8,animate:false});
+  else if(pts.length===1) map.setView(pts[0],8);
   const updateLabels=()=>{
     try{
       const items=[];
@@ -919,7 +938,7 @@ function formatIdDate(dateStr){
   return `${d} ${ID_MONTHS[m-1]} ${y}`;
 }
 function updateFreshnessLabel(rows){
-  const dates=rows.map(r=>r.d).filter(Boolean).sort();
+  const dates=rows.map(r=>r.d).filter(isValidD).sort();
   const latest=dates.length?dates[dates.length-1]:null;
   const el=document.getElementById('freshLabel');
   if(el) el.textContent=`📅 Data Terupdate : ${formatIdDate(latest)}`;
@@ -1541,7 +1560,7 @@ function showPage(pid){
 
     const mapHTML=(pid==='all'||pid==='ahi'||pid==='hci')?`<div class="map-card"><div class="map-header">🗺️ Peta Lokasi Hub</div><div id="hubMap"><div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px"><div class="spin" style="margin-right:8px"></div>Memuat peta...</div></div></div>`:'';
 
-    document.getElementById(pid+'_tab_overview').innerHTML=`${mapHTML}${kpiHTML(m,mp)}${extra}
+    document.getElementById(pid+'_tab_overview').innerHTML=`${kpiHTML(m,mp)}${mapHTML}${extra}
       ${pid==='all' ? '' : `
       <div class="sub-nav">
         <button class="sub-tab active" onclick="showSub(this,'${pid}','j')">📍 Per Jalur</button>
