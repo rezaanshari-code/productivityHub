@@ -421,8 +421,11 @@ for(const r of RAW){
   else if(r.bu==='HCI')BU_IDX.HCI.push(r);
 }
 RAW.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-const AHI_HUBS=HUBS.filter(h=>RAW.find(r=>r.hub===h)?.bu==='AHI');
-const HCI_HUBS=HUBS.filter(h=>RAW.find(r=>r.hub===h)?.bu==='HCI');
+// Cache BU per hub. Sebelumnya getBU() scan 71rb baris RAW setiap dipanggil (dipanggil per baris di renderBBM => O(n^2), ~detik)
+const BU_OF={};
+for(const r of RAW){ if(!(r.hub in BU_OF)) BU_OF[r.hub]=r.bu; }
+const AHI_HUBS=HUBS.filter(h=>BU_OF[h]==='AHI');
+const HCI_HUBS=HUBS.filter(h=>BU_OF[h]==='HCI');
 const BY_HUB={};HUBS.forEach(h=>BY_HUB[h]=[]);RAW.forEach(r=>BY_HUB[r.hub].push(r));
 
 const NAV=[
@@ -683,7 +686,7 @@ const rTds=m=>`<td class="num ratio-val">${fmt(m.total_dp)}</td><td class="num r
 const rThs2=`<th class="num">DO/Trip</th><th class="num">DP/Trip</th><th class="num">Cost/Trip</th><th class="num">BBM/Trip</th><th class="num">KM/Trip</th>`;
 const rTds2=m=>`<td class="num ratio-val">${fmtD(m.do_per_trip)}</td><td class="num ratio-val">${fmtD(m.dp_per_trip)}</td><td class="num ratio-val">${fmtM(m.cost_per_trip)}</td><td class="num ratio-val">${fmtM(m.bbm_per_trip)}</td><td class="num ratio-val">${fmtD(m.km_per_trip)}</td>`;
 
-function getBU(hub){return RAW.find(r=>r.hub===hub)?.bu||'AHI';}
+function getBU(hub){return BU_OF[hub]||'AHI';}
 
 // ── Jalur table ───────────────────────────────────────────────────────────────
 function jalurHTML(rows,prevRows,uid,showHub){
@@ -1552,8 +1555,7 @@ function showPage(pid){
 
     if(pid==='all'||pid==='ahi'||pid==='hci')_cFR=fRows;_cPR=pRows;_cHL=hList;_cPid=pid;
     setTimeout(()=>renderMap(fRows, hList),600);
-    // Only pre-render BBM (lightest tab) - others render on click
-    setTimeout(()=>renderBBM(pid,fRows,pRows,hList),300);
+    // Tab Review BBM & Review Cost dirender saat tab diklik (lihat switchTab), tidak di-render otomatis di background
   });
 }
 
