@@ -707,7 +707,7 @@ function monthlyData(rows){
     // bulan terakhir belum penuh -> tandai "s/d tanggal terakhir"
     if(k===keys[keys.length-1]){
       const dim=new Date(y,m,0).getDate(),ld=+last.slice(8,10);
-      if(ld<dim)label+=' (s/d '+ld+')';
+      if(ld<dim)label=[label,'(s/d '+ld+')'];
     }
     out.push({label,doa:o.doa,dp:o.dp,trip:o.trip,dopt:o.trip?o.doa/o.trip:0,dppt:o.trip?o.dp/o.trip:0});
     m++;if(m>12){m=1;y++;}
@@ -720,6 +720,42 @@ function monthlyChartsHTML(pid){
     <div class="chart-card"><div class="chart-title">📈 Productivity by Month</div><div class="chart-box"><canvas id="mcProd_${pid}"></canvas></div></div>
   </div>`;
 }
+// Plugin: tulis nilai di atas batang / titik. Label yang bertabrakan digeser ke atas otomatis.
+function valueLabelsPlugin(fmtV,colors,mode){
+  return{id:'valueLabels',afterDatasetsDraw(chart){
+    const ctx=chart.ctx,FS=9,H=FS+2;
+    ctx.save();ctx.font='600 '+FS+'px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    const items=[];
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta=chart.getDatasetMeta(di);if(meta.hidden)return;
+      meta.data.forEach((el,i)=>{
+        const v=ds.data[i];if(v==null)return;
+        const txt=fmtV(v);let y;
+        if(mode==='bar'){y=el.y-4;}
+        else{ // line: nilai tertinggi di atas titik, yang lebih rendah di bawah titik
+          const others=chart.data.datasets.filter((_,k)=>k!==di&&!chart.getDatasetMeta(k).hidden).map(d=>d.data[i]);
+          const above=others.every(o=>v>=o);
+          y=above?el.y-8:el.y+16;
+        }
+        items.push({x:el.x,y,txt,w:ctx.measureText(txt).width,color:colors[di],up:mode==='bar'||(y<el.y)});
+      });
+    });
+    // anti-tabrakan: urut dari kiri ke kanan; geser ke atas jika menimpa label lain
+    items.sort((a,b)=>a.x-b.x||a.y-b.y);
+    const placed=[];
+    for(const it of items){
+      let guard=0,hit;
+      do{
+        hit=placed.find(o=>Math.abs(o.x-it.x)<(o.w+it.w)/2+1&&Math.abs(o.y-it.y)<H);
+        if(hit){it.y=hit.y-H;guard++;}
+      }while(hit&&guard<6);
+      placed.push(it);
+    }
+    ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';
+    for(const it of items){ctx.strokeText(it.txt,it.x,it.y);ctx.fillStyle=it.color;ctx.fillText(it.txt,it.x,it.y);}
+    ctx.restore();
+  }};
+}
 function renderMonthlyCharts(pid,rows){
   const a=document.getElementById('mcDO_'+pid),b=document.getElementById('mcProd_'+pid);
   if(!a||!b)return;
@@ -729,20 +765,25 @@ function renderMonthlyCharts(pid,rows){
     [a,b].forEach(c=>{c.parentNode.innerHTML='<div class="chart-empty">'+msg+'</div>';});
     return;
   }
+  const NAVY='#1e3a8a',ORG='#f59e0b',ORG_TXT='#b45309';
   const labels=data.map(x=>x.label);
-  const tick={color:'#64748b',font:{size:10}},grid={color:'#e2e8f0'};
+  const tick={color:'#64748b',font:{size:10},maxRotation:0,minRotation:0,autoSkip:false},grid={color:'#e2e8f0'};
+  const ytick={color:'#64748b',font:{size:10}};
   const leg={labels:{color:'#475569',font:{size:11},boxWidth:12}};
   const idn=v=>Number(v).toLocaleString('id-ID');
+  const id1=v=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
   mkC('mcDO_'+pid,'bar',labels,[
-    {label:'DO (Actual)',data:data.map(x=>x.doa),backgroundColor:'#0ea5e9',borderRadius:3},
-    {label:'DP',data:data.map(x=>x.dp),backgroundColor:'#f59e0b',borderRadius:3}
-  ],{plugins:{legend:leg,tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+idn(c.parsed.y)}}},
-     scales:{x:{ticks:tick,grid:{display:false}},y:{beginAtZero:true,ticks:{...tick,callback:v=>idn(v)},grid}}});
+    {label:'DO (Actual)',data:data.map(x=>x.doa),backgroundColor:NAVY,borderRadius:3,categoryPercentage:.92,barPercentage:.96},
+    {label:'DP',data:data.map(x=>x.dp),backgroundColor:ORG,borderRadius:3,categoryPercentage:.92,barPercentage:.96}
+  ],{layout:{padding:{top:6}},plugins:{legend:leg,tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+idn(c.parsed.y)}}},
+     scales:{x:{ticks:tick,grid:{display:false}},y:{beginAtZero:true,grace:'14%',ticks:{...ytick,callback:v=>idn(v)},grid}}},
+    [valueLabelsPlugin(idn,[NAVY,ORG_TXT],'bar')]);
   mkC('mcProd_'+pid,'line',labels,[
-    {label:'DO/Trip',data:data.map(x=>+x.dopt.toFixed(2)),borderColor:'#0ea5e9',backgroundColor:'#0ea5e9',tension:.25,pointRadius:3,borderWidth:2},
-    {label:'DP/Trip',data:data.map(x=>+x.dppt.toFixed(2)),borderColor:'#f59e0b',backgroundColor:'#f59e0b',tension:.25,pointRadius:3,borderWidth:2}
-  ],{plugins:{legend:leg,tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+Number(c.parsed.y).toLocaleString('id-ID',{maximumFractionDigits:1})}}},
-     scales:{x:{ticks:tick,grid:{display:false}},y:{beginAtZero:true,ticks:tick,grid}}});
+    {label:'DO/Trip',data:data.map(x=>+x.dopt.toFixed(2)),borderColor:NAVY,backgroundColor:NAVY,tension:.25,pointRadius:3,borderWidth:2},
+    {label:'DP/Trip',data:data.map(x=>+x.dppt.toFixed(2)),borderColor:ORG,backgroundColor:ORG,tension:.25,pointRadius:3,borderWidth:2}
+  ],{layout:{padding:{top:6}},plugins:{legend:leg,tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+id1(c.parsed.y)}}},
+     scales:{x:{ticks:tick,grid:{display:false}},y:{beginAtZero:true,grace:'14%',ticks:ytick,grid}}},
+    [valueLabelsPlugin(id1,[NAVY,ORG_TXT],'line')]);
 }
 
 function kpiHTML(m,mp){
@@ -886,10 +927,10 @@ function showSub(btn,pid,sec){
 
 // ── Charts ────────────────────────────────────────────────────────────────────
 const CI={};
-function mkC(id,type,labels,datasets,opts={}){
+function mkC(id,type,labels,datasets,opts={},plugins=[]){
   if(CI[id]){CI[id].destroy();delete CI[id];}
   const ctx=document.getElementById(id)?.getContext('2d');if(!ctx)return;
-  CI[id]=new Chart(ctx,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,
+  CI[id]=new Chart(ctx,{type,data:{labels,datasets},plugins,options:{responsive:true,maintainAspectRatio:false,
     plugins:{legend:{labels:{color:'#8892a4',font:{size:10}}}},
     scales:type==='doughnut'?{}:{x:{ticks:{color:'#8892a4',font:{size:9}},grid:{color:'#2a3347'}},y:{ticks:{color:'#8892a4',font:{size:9}},grid:{color:'#2a3347'}}},
     ...opts}});
