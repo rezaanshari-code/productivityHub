@@ -232,6 +232,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;fo
 
 /* KPI */
 .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpi-grid.kpi-grid-4{grid-template-columns:repeat(4,1fr)}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;transition:transform .15s,box-shadow .15s}
 .kpi:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
@@ -578,14 +579,14 @@ function filtPrev(rows){return rows.filter(r=>!r.d||(r.d>=prevFrom&&r.d<=prevTo)
 // ── Metrics ───────────────────────────────────────────────────────────────────
 function metrics(rows){
   const n=rows.length;
-  if(!n)return{trips:0,total_do:0,do_actual:0,do_cust:0,do_store:0,total_dp:0,total_cost:0,total_ujp:0,bbm_ujp:0,jarak_km:0,tat_avg:'N/A',do_per_trip:0,dp_per_trip:0,ujp_per_trip:0,cost_per_trip:0,bbm_per_trip:0,km_per_trip:0};
+  if(!n)return{trips:0,total_do:0,do_actual:0,doa_per_trip:0,do_cust:0,do_store:0,total_dp:0,total_cost:0,total_ujp:0,bbm_ujp:0,jarak_km:0,tat_avg:'N/A',do_per_trip:0,dp_per_trip:0,ujp_per_trip:0,cost_per_trip:0,bbm_per_trip:0,km_per_trip:0};
   let tdo=0,tdoa=0,dc=0,ds=0,dp=0,cost=0,ujp=0,bbm=0,km=0,tatS=0,tatN=0;
   for(const r of rows){tdo+=r.do;tdoa+=(r.doa||0);dc+=r.doc;ds+=r.dos;dp+=(r.dp||0);cost+=r.cost;ujp+=r.ujp;bbm+=r.bbm;km+=r.km;if(r.tat!=null){tatS+=r.tat;tatN++;}}
   const avg=tatN?tatS/tatN:null;
   const h=avg!=null?Math.floor(avg/60):0,m=avg!=null?Math.round(avg%60):0;
   return{trips:n,total_do:tdo,do_actual:tdoa,do_cust:dc,do_store:ds,total_dp:dp,total_cost:cost,total_ujp:ujp,bbm_ujp:bbm,jarak_km:km,
     tat_avg:avg!=null?`${h}:${String(m).padStart(2,'0')}`:'N/A',
-    do_per_trip:n?+(tdo/n).toFixed(1):0,dp_per_trip:n?+(dp/n).toFixed(1):0,
+    do_per_trip:n?+(tdo/n).toFixed(1):0,doa_per_trip:n?+(tdoa/n).toFixed(1):0,dp_per_trip:n?+(dp/n).toFixed(1):0,
     ujp_per_trip:n?Math.round(ujp/n):0,cost_per_trip:n?Math.round(cost/n):0,
     bbm_per_trip:n?Math.round(bbm/n):0,km_per_trip:n?+(km/n).toFixed(1):0,
   };
@@ -672,7 +673,8 @@ function deltaKPI(cur,prev,key){
   const cls=pct>0?'d-up':'d-dn';
   const sign=pct>0?'▲':'▼';
   let pv;
-  if(['do_per_trip','dp_per_trip','km_per_trip','bbm_per_trip','ujp_per_trip','cost_per_trip'].includes(key))pv=fmtD(prev[key]);
+  if(['ujp_per_trip','cost_per_trip','bbm_per_trip'].includes(key))pv=fmtM(prev[key]);
+  else if(['do_per_trip','doa_per_trip','dp_per_trip','km_per_trip'].includes(key))pv=fmtD(prev[key]);
   else pv=fmt(prev[key]);
   return`<div class="kpi-delta ${cls}">${sign} ${Math.abs(pct).toFixed(1)}% vs Before (${pv})</div>`;
 }
@@ -680,17 +682,15 @@ function deltaKPI(cur,prev,key){
 // ── KPI ───────────────────────────────────────────────────────────────────────
 function kpiHTML(m,mp){
   const d=(k)=>mp?deltaKPI(m,mp,k):'';
-  return`<div class="kpi-grid">
-    <div class="kpi t-sky"><div class="kpi-label">Total Trip</div><div class="kpi-value">${fmt(m.trips)}</div>${d('trips')}<div class="kpi-sub">Pengiriman aktif</div></div>
-    <div class="kpi t-mint"><div class="kpi-label">Total DO</div><div class="kpi-value">${fmt(m.total_do)}</div>${d('total_do')}<div class="kpi-sub">Cust: ${fmt(m.do_cust)} | Store: ${fmt(m.do_store)}</div></div>
-    <div class="kpi t-doa" style="border-top:3px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.12),var(--surface))"><div class="kpi-label" style="color:#f59e0b;font-weight:700">DO Actual</div><div class="kpi-value">${fmt(m.do_actual)}</div>${d('do_actual')}<div class="kpi-sub">Realisasi DO</div></div>
+  return`<div class="kpi-grid kpi-grid-4">
+    <div class="kpi t-sky"><div class="kpi-label">Total Trip (LC)</div><div class="kpi-value">${fmt(m.trips)}</div>${d('trips')}<div class="kpi-sub">Pengiriman aktif</div></div>
+    <div class="kpi t-mint"><div class="kpi-label">Total DO</div><div class="kpi-value">${fmt(m.do_actual)}</div>${d('do_actual')}<div class="kpi-sub">DO by system: ${fmt(m.total_do)}</div></div>
     <div class="kpi t-amber"><div class="kpi-label">Total DP</div><div class="kpi-value">${fmt(m.total_dp)}</div>${d('total_dp')}<div class="kpi-sub">${fmtD(m.dp_per_trip)} DP/trip</div></div>
-    <div class="kpi t-violet"><div class="kpi-label">TAT Rata-rata</div><div class="kpi-value">${m.tat_avg}</div><div class="kpi-sub">Jam:Menit per trip</div></div>
-    <div class="kpi t-cyan"><div class="kpi-label">Total Cost</div><div class="kpi-value">${fmtM(m.total_cost)}</div>${d('total_cost')}<div class="kpi-sub">${fmtM(m.cost_per_trip)}/trip</div></div>
-    <div class="kpi t-sky"><div class="kpi-label">Total UJP</div><div class="kpi-value">${fmtM(m.total_ujp)}</div>${d('total_ujp')}<div class="kpi-sub">${fmtM(m.ujp_per_trip)}/trip</div></div>
-    <div class="kpi t-green"><div class="kpi-label">Biaya BBM</div><div class="kpi-value">${fmtM(m.bbm_ujp)}</div>${d('bbm_ujp')}<div class="kpi-sub">${fmtM(m.bbm_per_trip)}/trip</div></div>
-    <div class="kpi t-mint"><div class="kpi-label">DO/Trip</div><div class="kpi-value">${fmtD(m.do_per_trip)}</div>${d('do_per_trip')}<div class="kpi-sub">Rata-rata per trip</div></div>
+    <div class="kpi t-sky"><div class="kpi-label">Total UJP</div><div class="kpi-value">${fmtM(m.total_ujp)}</div>${d('total_ujp')}<div class="kpi-sub">&nbsp;</div></div>
+    <div class="kpi t-violet"><div class="kpi-label">Average TAT</div><div class="kpi-value">${m.tat_avg}</div><div class="kpi-sub">Jam:Menit per trip</div></div>
+    <div class="kpi t-mint"><div class="kpi-label">DO/Trip</div><div class="kpi-value">${fmtD(m.doa_per_trip)}</div>${d('doa_per_trip')}<div class="kpi-sub">DO Actual per trip</div></div>
     <div class="kpi t-rose"><div class="kpi-label">DP/Trip</div><div class="kpi-value">${fmtD(m.dp_per_trip)}</div>${d('dp_per_trip')}<div class="kpi-sub">Rata-rata per trip</div></div>
+    <div class="kpi t-cyan"><div class="kpi-label">UJP/Trip</div><div class="kpi-value">${fmtM(m.ujp_per_trip)}</div>${d('ujp_per_trip')}<div class="kpi-sub">Total UJP ÷ Trip (LC)</div></div>
   </div>`;
 }
 
